@@ -92,13 +92,14 @@
 
 
 const express = require('express');
-const app = express();
 const dotenv = require("dotenv");  // inport env
+dotenv.config();
+const app = express();
+const cors = require("cors");
+    
 const studentRoute= require("./Routes/student.route"); 
 const classRoute= require("./Routes/class.route");
 const authRoute= require("./Routes/auth.route");
-const cors = require("cors");
-dotenv.config();
 
 
 const port = process.env.PORT || 3000;
@@ -165,3 +166,8 @@ app.listen(port, () => {
 
 
 
+//testing
+
+console.log("Cloud Name", process.env.CLOUDNARY_CLOUD_NAME);
+console.log("Cloud API Key", process.env.CLOUDNARY_API_KEY);
+console.log("Cloud API Secret", process.env.CLOUDNARY_API_SECRET);

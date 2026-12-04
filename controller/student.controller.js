@@ -39,72 +39,154 @@ const studentList = async (req, res) =>{
     res.json({code: 200, messsage:"student list find ", data: data});
 };
   
-const createStudent =async (req, res) =>{
-   const { name, age, gender, course, isActive } = req.body;
-   // const { name, age, gender, course, isActive } = req.formData; // changed from req.body to req.formData
-   // console.log("req.body", req.body);
-    const file = req.file;
-    console.log(file,"file")
 
-    const {public_id, url} = await uploadToCloudinary(file);
-     console.log(public_id, url, "cloudinary response data");
+//sir wala createStudent function
+// const createStudent =async (req, res) =>{
+//    const { name, age, gender, course, isActive } = req.body;
+//    // const { name, age, gender, course, isActive } = req.formData; // changed from req.body to req.formData
+//    // console.log("req.body", req.body);
+//     const file = req.file;
+//     console.log(file,"file")
+
+
+//     //sir wala
+//     //const {public_id, url} = await uploadToCloudinary(file);
+
+
+//     //mera wala
+//     const { public_id, secure_url } = await uploadToCloudinary(file.buffer);
+//     console.log(public_id, secure_url, "cloudinary response data");
+
+//      //console.log(public_id, url, "cloudinary response data");
     
 
-    const classId =  await Class.findOne({name: "Front End Development"}).select("_id");
-    console.log("classId", classId);
-    if (!classId) {
-        return res.status(400).json({status: 400, message: "Class not found"});
-    }
-    const data  = null;
-//     const data = await Student.create(
-//         {
-//             name,
-//             age,
-//             gender,
-//             course: "MERN" || course,
-//             isActive,
-//             class: classId._id, // added id ._id on own
-//             profileImage: { // added profile image fields
-//                 public_id: null,
-//                 url: null
-//             }
-// });
-
-//     const { name, age, gender, course, isActive,class: className } = req.body;
-
-//     const classId =  await Class.findOne({name: className}).select("_id");
+//     const classId =  await Class.findOne({name: "Front End Development"}).select("_id");
 //     console.log("classId", classId);
 //     if (!classId) {
 //         return res.status(400).json({status: 400, message: "Class not found"});
 //     }
+//     const data  = null;
+// //     const data = await Student.create(
+// //         {
+// //             name,
+// //             age,
+// //             gender,
+// //             course: "MERN" || course,
+// //             isActive,
+// //             class: classId._id, // added id ._id on own
+// //             profileImage: { // added profile image fields
+// //                 public_id: null,
+// //                 url: null
+// //             }
+// // });
+
+// //     const { name, age, gender, course, isActive,class: className } = req.body;
+
+// //     const classId =  await Class.findOne({name: className}).select("_id");
+// //     console.log("classId", classId);
+// //     if (!classId) {
+// //         return res.status(400).json({status: 400, message: "Class not found"});
+// //     }
     
-//     const data = await Student.create(
-//         {
-//             name,
-//             age,
-//             gender,
-//             course: course,
-//             isActive,
-//             class: classId._id // added id ._id on own
-// });
+// //     const data = await Student.create(
+// //         {
+// //             name,
+// //             age,
+// //             gender,
+// //             course: course,
+// //             isActive,
+// //             class: classId._id // added id ._id on own
+// // });
 
-// const data = await Student.insertMany([{
-//         name: "ali",
-//         age: 20,
-//         gender: "Male",
-//         course: "computer science",
-//         isActive: false,
-//     },
-// {
-//         name: "yasir",
-//         age: 20,
-//         gender: "Male",
-//         course: "AI",
-//         isActive: true,
-// }]);
+// // const data = await Student.insertMany([{
+// //         name: "ali",
+// //         age: 20,
+// //         gender: "Male",
+// //         course: "computer science",
+// //         isActive: false,
+// //     },
+// // {
+// //         name: "yasir",
+// //         age: 20,
+// //         gender: "Male",
+// //         course: "AI",
+// //         isActive: true,
+// // }]);
 
-    res.json({status:201, message:"student created successfully",data: data});
+//     res.json({status:201, message:"student created successfully",data: data});
+// };
+
+
+
+//create mera wala
+
+const createStudent = async (req, res) => {
+    try {
+        const { name, age, gender, course, isActive } = req.body;
+
+        // Step 1: Get uploaded image
+        const file = req.file;
+
+        if (!file) {
+            return res.status(400).json({
+                status: 400,
+                message: "Please upload a profile image"
+            });
+        }
+
+        console.log("Is Buffer:", Buffer.isBuffer(file.buffer));
+
+        // Step 2: Upload image to Cloudinary
+        const { public_id, secure_url } =
+            await uploadToCloudinary(file.buffer);
+
+        console.log("Cloudinary Public ID:", public_id);
+        console.log("Cloudinary URL:", secure_url);
+
+        // Step 3: Find class
+        const classId = await Class.findOne({
+            name: "Front End Development"
+        }).select("_id");
+
+        if (!classId) {
+            return res.status(400).json({
+                status: 400,
+                message: "Class not found"
+            });
+        }
+
+        // Step 4: Save student in MongoDB
+        const data = await Student.create({
+            name,
+            age,
+            gender,
+            course,
+            isActive,
+            class: classId._id,
+            profileImage: {
+                public_id: public_id,
+                url: secure_url
+            }
+        });
+
+        // Step 5: Send response
+        res.status(201).json({
+            status: 201,
+            message: "Student created successfully",
+            data: data
+        });
+
+    } catch (error) {
+        console.error("Create Student Error:", error);
+
+        res.status(500).json({
+            status: 500,
+            message: error.message
+        });
+    }
 };
+
+
 
 
 
