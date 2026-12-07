@@ -17,7 +17,7 @@ const upload = multer({
      fileFilter: fileFilter ,
 
      limits: {
-        fileSize: 1024 * 1024 * 5, // Limit file size to 5MB
+        fileSize: 1024 * 1024 * 10, // Limit file size to 10MB
     }
 });
 

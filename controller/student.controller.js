@@ -126,7 +126,7 @@ const createStudent = async (req, res) => {
 
         // Step 1: Get uploaded image
         const file = req.file;
-
+        console.log(file, "file");
         if (!file) {
             return res.status(400).json({
                 status: 400,
@@ -137,11 +137,19 @@ const createStudent = async (req, res) => {
         console.log("Is Buffer:", Buffer.isBuffer(file.buffer));
 
         // Step 2: Upload image to Cloudinary
-        const { public_id, secure_url } =
-            await uploadToCloudinary(file.buffer);
 
-        console.log("Cloudinary Public ID:", public_id);
-        console.log("Cloudinary URL:", secure_url);
+        //sir wala
+        // const { public_id, secure_url } =
+        //     await uploadToCloudinary(file.buffer);
+
+
+        //mera wala
+            const cloudinaryResult = await uploadToCloudinary(file.buffer);
+
+        console.log("Cloudinary Result:", cloudinaryResult);
+
+        // console.log("Cloudinary Public ID:", public_id);
+        // console.log("Cloudinary URL:", secure_url);
 
         // Step 3: Find class
         const classId = await Class.findOne({
@@ -164,8 +172,8 @@ const createStudent = async (req, res) => {
             isActive,
             class: classId._id,
             profileImage: {
-                public_id: public_id,
-                url: secure_url
+                public_id: cloudinaryResult.public_id,
+                url: cloudinaryResult.secure_url
             }
         });
 
@@ -173,7 +181,8 @@ const createStudent = async (req, res) => {
         res.status(201).json({
             status: 201,
             message: "Student created successfully",
-            data: data
+            data: data,
+            //cloudinary: cloudinaryResult
         });
 
     } catch (error) {
