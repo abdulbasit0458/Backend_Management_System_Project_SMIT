@@ -5,7 +5,7 @@ const { singupSchema } = require("../validators/validate.js");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
+const { sendEmail } = require("../Services/authService.js");
 const generateTokens = require("../utils/generateTokens.js");
 
 // 1. Hash refresh token
@@ -267,6 +267,63 @@ const logout = async (req, res, next) => {
 };
 
 
+const verifyEmail = async (req, res) => {
+     const { email } = req.body;
+    console.log("Email",email);
+     try {
+
+        //her comment
+//          const user = await User.findOne({ email });
+
+//             if (!user) {
+//                 return res.status(404).json({message: "User not found"});
+// }
+
+//     const verificationToken = jwt.sign(
+//         {sub: user._id},
+//         process.env.ACCESS_TOKEN_SECRET,
+//         {expiresIn: "1h"}
+//     );
+    //this comment
+
+
+    await sendEmail(
+        email,
+        "Verify your email",
+        process.env.SENDGRID_ONBOARDING_TEMPLATE_ID,
+        {
+            // verificationToken,
+            name: "User Ahmed", // Replace with actual user name if available
+        }
+    );
+
+    res.status(200).json({message: "Verification email sent"});
+}
+// catch (error) {
+//     //console.error(error);
+//    // res.status(500).json({message: "Internal server error"});
+//     console.log(
+//         "SendGrid Error:",
+//         error.respone?.body || error.message
+//     );
+//     return res.status(500).json({
+//         message: "internal server error",
+//         error: error.respone?.body || error.message,
+//     });
+catch (error) {
+    console.log("SendGrid Status:", error.code);
+
+    console.log(
+        "SendGrid Detailed Error:",
+        JSON.stringify(error.response?.body, null, 2)
+    );
+
+    return res.status(500).json({
+        message: "Internal server error",
+        error: error.response?.body || error.message
+    });
+
+}};
 // ================= EXPORTS =================
 
 module.exports = {
@@ -274,4 +331,5 @@ module.exports = {
     login,
     refresh,
     logout,
+    verifyEmail,
 };

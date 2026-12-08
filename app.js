@@ -168,6 +168,6 @@ app.listen(port, () => {
 
 //testing
 
-console.log("Cloud Name", process.env.CLOUDNARY_CLOUD_NAME);
-console.log("Cloud API Key", process.env.CLOUDNARY_API_KEY);
-console.log("Cloud API Secret", process.env.CLOUDNARY_API_SECRET);
+// console.log("Cloud Name", process.env.CLOUDNARY_CLOUD_NAME);
+// console.log("Cloud API Key", process.env.CLOUDNARY_API_KEY);
+// console.log("Cloud API Secret", process.env.CLOUDNARY_API_SECRET); 
