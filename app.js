@@ -96,19 +96,33 @@ const dotenv = require("dotenv");  // inport env
 dotenv.config();
 const app = express();
 const cors = require("cors");
-    
+   
+const morgan = require("morgan");
+const { rateLimit } = require("express-rate-limit");
 const studentRoute= require("./Routes/student.route"); 
 const classRoute= require("./Routes/class.route");
 const authRoute= require("./Routes/auth.route");
 
 
 const port = process.env.PORT || 3000;
-
+const limiter = rateLimit(
+    {
+        windowMs: 15 * 60 * 1000,
+        limit: 5,
+        standardHeaders: "draft-8",
+        legacyHeaders: false,
+        ipv6Subnet: 56,
+    }
+);
 app.use(cors({
     origin: "*",
 })); 
 //routing groups kar raha hai
 app.use(express.json());
+
+
+app.use(morgan("tiny"))
+app.use(limiter);
 
 app.use(express.urlencoded({ extended: true }));
 
@@ -157,9 +171,9 @@ app.listen(port, () => {
 });
 
 
-
-
-
+app.get("/", (req, res) => {
+    res.send("Hello World!");
+});
 //database methods
 //get post delete patch put 
 // 
